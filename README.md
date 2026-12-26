@@ -1,24 +1,17 @@
-# BAHAY NI JAN — v2
+# BAHAY NI JAN v3
 
-A lightweight browser multiplayer game house using Node.js, Express and Socket.IO.
+A lightweight Node.js + Socket.IO multiplayer game house for Render.
 
-## Included
-- Public room directory with join buttons.
-- Host-only room deletion; rooms automatically expire after 20 minutes without room activity (chat, join, or game action).
-- Server-validated chess powered by `chess.js` (legal moves, turns, check/checkmate/draw state, promotion defaults to queen).
-- Snake & Ladder shared dice/positions.
-- Tic-Tac-Toe and Connect Four with server-side turn and win validation.
-- Room chat.
-- Basic Monopoly movement mode; the button also opens the external Monopoly Online game at https://monopoly-game.io/en.
-- Pixel target-click prototype (not yet a full first-person shooter).
+## What's new in v3
+- Monopoly is now an in-site playable multiplayer property board game: 2–6 players, two dice, turn order, starting cash, property purchase/pass, rent, railroads/utilities, taxes, Chance and Community Chest cards, Go bonus, jail landing, basic bankruptcy tracking, and house building.
+- Snakes & Ladders now has a numbered 100-square board, serpentine layout, visible player tokens, snake/ladder transitions, animated roll button, turn order, overshoot rule, and first-to-100 win condition.
+- Keeps server-side chess validation, room creation/join/deletion, room listing, chat, 20-minute idle room expiry, Tic-Tac-Toe, and Connect Four.
 
-## Deploy to Render
-1. Upload the contents of this folder to the GitHub repository root (do not upload `node_modules`).
-2. In Render, open the existing Blueprint and choose **Manual sync** if needed, or trigger a deploy from the web service.
-3. Render installs dependencies with `npm install` and starts with `npm start`.
-4. Share the Render URL. Players can see open rooms and join from the lobby.
+## Run / deploy
+- Node.js 20+
+- `npm install`
+- `npm start`
+- Render uses `render.yaml`; no `node_modules` upload is needed.
 
-## Important scope notes
-This release fixes the illegal-chess-move issue and adds room management plus two fully playable small board games. It does **not** yet include a full Monopoly rules engine (auctions, property deeds, rent, mortgages, trades, houses/hotels, cards, bankruptcy), or a Veck.io-style first-person multiplayer shooter with movement, weapon inventory, hit detection and health. Those are substantial game systems and should be built and tested as separate milestones. The external Monopoly link is a link to the independently operated site, not an embedded or copied version of its game.
-
-Rooms are held in server memory, so a Render restart clears them. Free hosting may sleep when idle and can interrupt live matches.
+## Honest feature status
+The shooter remains a lightweight click-to-fire arena prototype in this version. It is **not** yet a full 3D first-person game with Fortnite-style lobby, weapon loadouts, movement, teams, matchmaking, or the requested competitive modes. Monopoly is an original simplified property-trading implementation, not an official licensed Monopoly product; advanced official rules such as player-to-player trading, auctions, mortgage management, full jail escape rules, and complete property-set rent multipliers are not implemented yet. The game should be tested with multiple browser sessions after deployment.
