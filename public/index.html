@@ -21,22 +21,24 @@
   <div class="section-head"><div><span class="kicker">PLAYER LOBBY</span><h2>Enter the game house</h2></div><span class="pill">UP TO 8 PLAYERS</span></div>
   <div class="lobby-grid">
     <label class="field"><span>Your player name</span><input id="playerName" maxlength="18" placeholder="e.g. Jan" value=""></label>
-    <label class="field"><span>Choose a game</span><select id="gameSelect"><option value="snake">🐍 Snake and Ladder</option><option value="monopoly">🏠 Monopoly</option><option value="chess">♟ Chess</option><option value="shooter">🎯 Shooting Game</option></select></label>
+    <label class="field"><span>Choose a game</span><select id="gameSelect"><option value="snake">🐍 Snake and Ladder</option><option value="monopoly">🏠 Monopoly</option><option value="chess">♟ Chess</option><option value="shooter">🎯 Shooting Game (prototype)</option><option value="tictactoe">⭕ Tic-Tac-Toe</option><option value="connect4">🔴 Connect Four</option></select></label>
   </div>
-  <div class="lobby-actions"><button class="btn primary" id="createBtn">Create a room <span>↗</span></button><div class="join-wrap"><input id="roomCode" placeholder="ROOM CODE" maxlength="6"><button class="btn secondary" id="joinBtn">Join room</button></div></div>
-  <p id="lobbyNote" class="note">No downloads. Just share your room code and play.</p>
+  <div class="lobby-layout"><div><div class="lobby-actions"><button class="btn primary" id="createBtn">＋ Create room <span>↗</span></button><div class="join-wrap"><input id="roomCode" placeholder="ROOM CODE" maxlength="6"><button class="btn secondary" id="joinBtn">Join room</button></div></div><p id="lobbyNote" class="note">Create a room or join an open room. Rooms close after 20 minutes without activity.</p></div><aside class="rooms-panel"><div class="rooms-panel-head"><b>OPEN ROOMS</b><span class="live-label">● LIVE</span></div><div id="availableRooms" class="available-rooms"><div class="room-empty">Loading rooms…</div></div></aside></div>
+  
 </section>
 <section class="games-section">
-  <div class="section-head"><div><span class="kicker">PICK YOUR PLAYGROUND</span><h2>Four ways to have fun</h2></div><span class="muted">2-player friendly · Multiplayer ready</span></div>
+  <div class="section-head"><div><span class="kicker">PICK YOUR PLAYGROUND</span><h2>Choose a game</h2></div><span class="muted">2-player friendly · Multiplayer ready</span></div>
   <div class="game-grid">
     <article class="game-card" data-game="snake"><div class="game-art snake-art">🐍<span>01</span></div><div class="game-info"><div class="game-meta">BOARD GAME · 2–8 PLAYERS</div><h3>Snake & Ladder</h3><p>Climb your way up. Watch out for the slides!</p></div></article>
     <article class="game-card" data-game="monopoly"><div class="game-art mono-art">🏠<span>02</span></div><div class="game-info"><div class="game-meta">STRATEGY · 2–8 PLAYERS</div><h3>Monopoly</h3><p>Roll the dice and build your little empire.</p></div></article>
     <article class="game-card" data-game="chess"><div class="game-art chess-art">♟<span>03</span></div><div class="game-info"><div class="game-meta">CLASSIC · 2 PLAYERS</div><h3>Chess</h3><p>A quiet board. A very loud checkmate.</p></div></article>
     <article class="game-card" data-game="shooter"><div class="game-art shoot-art">🎯<span>04</span></div><div class="game-info"><div class="game-meta">ARCADE · 2–8 PLAYERS</div><h3>Pixel Showdown</h3><p>Quick reflexes win in this lightweight arena.</p></div></article>
+    <article class="game-card" data-game="tictactoe"><div class="game-art chess-art">⭕<span>05</span></div><div class="game-info"><div class="game-meta">CLASSIC · 2 PLAYERS</div><h3>Tic-Tac-Toe</h3><p>Three in a row wins.</p></div></article>
+    <article class="game-card" data-game="connect4"><div class="game-art mono-art">🔴<span>06</span></div><div class="game-info"><div class="game-meta">STRATEGY · 2 PLAYERS</div><h3>Connect Four</h3><p>Drop discs and connect four.</p></div></article>
   </div>
 </section>
 <section id="gameRoom" class="room glass hidden">
-  <div class="room-head"><div><span class="kicker">YOU'RE IN THE HOUSE</span><h2 id="roomTitle">Game room</h2><div class="room-code">ROOM CODE <strong id="roomCodeLabel">------</strong><button id="copyCode" class="copy">COPY</button></div></div><button id="leaveBtn" class="leave">Leave room</button></div>
+  <div class="room-head"><div><span class="kicker">YOU'RE IN THE HOUSE</span><h2 id="roomTitle">Game room</h2><div class="room-code">ROOM CODE <strong id="roomCodeLabel">------</strong><button id="copyCode" class="copy">COPY</button></div></div><div class="room-actions"><button id="deleteRoomBtn" class="delete-room hidden">Delete room</button><button id="leaveBtn" class="leave">Leave room</button></div></div>
   <div class="room-layout">
     <div class="play-area"><div class="players-line"><span class="kicker">PLAYERS</span><div id="playersList"></div></div><div id="gameBoard" class="game-board"></div><p id="gameHint" class="game-hint">Waiting for players...</p><div id="gameControls" class="game-controls"></div></div>
     <aside class="chat-panel"><div class="chat-head"><span>💬 Game chat</span><span class="live-label">● LIVE</span></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Say hello to your room 👋</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="240" placeholder="Send a message..."><button aria-label="Send">➤</button></form></aside>
