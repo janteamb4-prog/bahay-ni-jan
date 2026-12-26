@@ -1,29 +1,24 @@
-# BAHAY NI JAN
+# BAHAY NI JAN — v2
 
-A lightweight browser-based multiplayer game house. Built with HTML, CSS, vanilla JavaScript, Node.js, Express and Socket.IO. An optional C++ rules module is included under `cpp/` for future native/WebAssembly integration.
+A lightweight browser multiplayer game house using Node.js, Express and Socket.IO.
 
-## Included starter games
-- Snake & Ladder: shared room positions and dice rolls.
-- Monopoly: shared dice movement and starting cash / GO bonus (property buying and trading are future work).
-- Chess: shared board display and move broadcasting (starter movement interface; full legal-move validation is future work).
-- Pixel Showdown: lightweight 2D click-to-fire arena with shared shot effects.
-- Room chat and room codes.
-
-## Run locally
-1. Install Node.js 20 or newer.
-2. In this folder run `npm install`
-3. Run `npm start`
-4. Open http://localhost:3000 in two browser windows.
+## Included
+- Public room directory with join buttons.
+- Host-only room deletion; rooms automatically expire after 20 minutes without room activity (chat, join, or game action).
+- Server-validated chess powered by `chess.js` (legal moves, turns, check/checkmate/draw state, promotion defaults to queen).
+- Snake & Ladder shared dice/positions.
+- Tic-Tac-Toe and Connect Four with server-side turn and win validation.
+- Room chat.
+- Basic Monopoly movement mode; the button also opens the external Monopoly Online game at https://monopoly-game.io/en.
+- Pixel target-click prototype (not yet a full first-person shooter).
 
 ## Deploy to Render
-1. Push this folder to a GitHub repository.
-2. In Render choose **New + → Blueprint**, connect the repository, and let Render read `render.yaml`.
-   - Or create a **Web Service** manually, select the repository, set Runtime to Node, Build Command to `npm install`, Start Command to `npm start`.
-3. Deploy. Render provides the public URL. Share that URL and a room code with friends.
+1. Upload the contents of this folder to the GitHub repository root (do not upload `node_modules`).
+2. In Render, open the existing Blueprint and choose **Manual sync** if needed, or trigger a deploy from the web service.
+3. Render installs dependencies with `npm install` and starts with `npm start`.
+4. Share the Render URL. Players can see open rooms and join from the lobby.
 
-## Notes
-- The app uses Socket.IO WebSockets with HTTP long-polling fallback.
-- Free hosting instances may sleep when idle and have limited CPU/memory. First request after sleep can take longer.
-- The UI intentionally avoids WebGL and heavy 3D frameworks. Canvas/DOM 2D rendering is appropriate for low-end computers and systems without a dedicated GPU.
-- The C++ file is a starting point for performance-sensitive rules; it is not currently compiled into the Node server. For a production C++ service, use a Docker-based Render deployment and expose a compatible HTTP/WebSocket API.
-- Add authentication, rate limiting, persistent storage, server-side turn validation, and full game rules before public competitive use.
+## Important scope notes
+This release fixes the illegal-chess-move issue and adds room management plus two fully playable small board games. It does **not** yet include a full Monopoly rules engine (auctions, property deeds, rent, mortgages, trades, houses/hotels, cards, bankruptcy), or a Veck.io-style first-person multiplayer shooter with movement, weapon inventory, hit detection and health. Those are substantial game systems and should be built and tested as separate milestones. The external Monopoly link is a link to the independently operated site, not an embedded or copied version of its game.
+
+Rooms are held in server memory, so a Render restart clears them. Free hosting may sleep when idle and can interrupt live matches.
