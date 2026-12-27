@@ -22,9 +22,9 @@ socket.on('shooter:state',st=>{if(room?.game==='shooter'){room.state=st;drawShoo
 socket.on('game:event',ev=>{if(!room)return;room.state=ev.state;if(ev.type==='snake-roll')$('gameHint').textContent=`${ev.name} rolled ${ev.roll} and reached tile ${ev.position}. ${ev.effect||''}`;if(ev.type.startsWith('monopoly-'))$('gameHint').textContent=ev.message|| (ev.state.lastRoll?`${ev.state.lastRoll.name} rolled ${ev.state.lastRoll.d1} + ${ev.state.lastRoll.d2} = ${ev.state.lastRoll.roll}.`:'Monopoly turn updated.');if(ev.type==='shot'){const a=document.querySelector('.arena');if(a){const t=document.createElement('span');t.className='target';t.textContent='💥';t.style.left=ev.x*100+'%';t.style.top=ev.y*100+'%';a.append(t);setTimeout(()=>t.remove(),650)}}if(room.game==='chess'||['tictactoe','connect4','memory','rps','shooter'].includes(room.game))renderRoom({...room,state:ev.state})});
 function renderRoomList(list){const box=$('availableRooms');if(!box)return;if(!list.length){box.innerHTML='<div class="room-empty">No open rooms yet. Create one!</div>';return}box.innerHTML=list.map(r=>`<div class="available-room"><div><b>${esc(label(r.game))}</b><small>${r.players.length}/${r.maxPlayers} players · ${esc(r.code)}</small></div><button data-code="${esc(r.code)}" class="join-small">Join</button></div>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>join(b.dataset.code))}
 function renderRoom(r){
-  if(r.game==='battle3d'&&$('battle3dFrame')){ $('gameHint').textContent='Solo 3D arena · Fight enemy bots. Use the fullscreen control for an immersive match.'; return; }
   $('playersList').innerHTML=r.players.map((p,i)=>`<span class="player-chip">${i===0?'👑':'●'} ${esc(p.name)}${p.mark?' · '+p.mark.toUpperCase():''}</span>`).join('');
   $('deleteRoomBtn').classList.toggle('hidden',r.host!==socket.id);
+  if(r.game==='battle3d'&&$('battle3dFrame')){ $('gameHint').textContent='3D arena lobby · '+r.players.length+' player(s) in this room. Bot modes are playable locally; real-time 3D player combat is not yet synchronized.'; return; }
   const board=$('gameBoard'),controls=$('gameControls');controls.innerHTML='';
   if(r.game==='snake'){
     const order=r.players.map(x=>x.id),active=order[r.state.turn%Math.max(1,order.length)];
@@ -54,6 +54,11 @@ function renderRoom(r){
   }
   if(r.game==='rps'){
     const choices=[['rock','✊','Rock'],['paper','✋','Paper'],['scissors','✌️','Scissors']];board.innerHTML=`<div class="rps-game"><div class="rps-result">${r.state.result?`${esc(r.state.result.winner)} ${r.state.result.winner==='Draw'?'🤝':'🏆'}`:'Make your choice'}</div><div class="rps-choices">${choices.map(([v,em,t])=>`<button data-choice="${v}"><span>${em}</span>${t}</button>`).join('')}</div><div class="rps-score">${r.players.map(p=>`<span>${esc(p.name)} · ${r.state.wins?.[p.id]||0} wins ${r.state.choices?.[p.id]?'· Ready':''}</span>`).join('')}</div>${r.state.result?`<p>${r.state.result.choices.map(x=>`${esc(x.name)} chose ${x.choice}`).join(' · ')}</p>`:''}</div>`;board.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>act('choose',{choice:b.dataset.choice}));$('gameHint').textContent=r.players.length<2?'Waiting for an opponent.':'Choose once per round. Choices reveal when everyone is ready.';button(controls,'Next round',()=>act('next'),'action-btn alt');
+  }
+  if(r.game==='racing3d'){
+    board.innerHTML='<div id="racing3dFrame" class="racing3d-frame"></div>';
+    $('gameHint').textContent='Solo 3D circuit racing · Choose your car, accelerate, brake, steer and race for your best lap.';
+    if(window.BahayRacing3D)window.BahayRacing3D.mount();
   }
   if(r.game==='battle3d'){
     board.innerHTML='<div id="battle3dFrame" class="battle3d-frame"></div>';

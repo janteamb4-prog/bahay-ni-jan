@@ -1,6 +1,6 @@
-# BAHAY NI JAN v4.1
+# BAHAY NI JAN v4.3 — Expanded 3D Shooter & Street Racing
 
-Glassmorphism multiplayer game house built with Node.js, Express and Socket.IO.
+Glassmorphism multiplayer game house built with Node.js, Express, Socket.IO and Three.js.
 
 ## Run locally
 
@@ -9,47 +9,29 @@ npm install
 npm start
 ```
 
-Open `http://localhost:3000`. Node.js 20 or newer is recommended.
+Open `http://localhost:3000`. Node.js 20 or newer is recommended. The 3D engine loads from a CDN, so the browser needs internet access.
 
-## New in v4.1 — 3D Battle Arena
+## 3D Battle Arena
+- Select Bot Survival, Free For All (bots), 2v2 Team Deathmatch (bot teams), Battle Royale (bot survival), or the real-player lobby option.
+- Select Training Yard, Industrial Warehouse, Desert Outpost, or Urban Blocks.
+- First-person / third-person camera, mouse aiming, shooting, reload, sprint, jump, crouch, slide, health, ammo, kills and stamina.
+- The existing Socket.IO room lobby supports room creation, joining, room codes, player lists and chat.
 
-- Three.js 3D arena with first-person and third-person camera options.
-- WASD / arrow-key movement, mouse aiming, click-to-fire, reload and sprint.
-- Seven enemy bots, health, ammo, eliminations and respawning opponents.
-- Fullscreen button available before starting and during play.
-- The 3D game uses the Three.js r128 CDN build, so the browser needs internet access to load the 3D engine.
+**Online limitation:** real-player lobby selection and the existing room waiting area are available, but network synchronization of 3D player positions, weapons, hits and match state is not implemented. The 2v2 and Battle Royale options currently use local bot opponents; Battle Royale does not yet include a shrinking zone, loot drops or a full online match service. The real-player option intentionally remains in a waiting state rather than pretending online combat works.
 
-### Controls
+## 3D Street Racing
+- Select among five environments: Neon City, Desert Dunes, Pine Forest, Mountain Pass and Coastal Highway.
+- Six original generic car designs.
+- Arcade acceleration, reverse/braking, steering, handbrake drifting, visible tire smoke, boost, speed display, lap counter, timer and chase camera.
+- Drift angle responds to steering, speed, grip and handbrake input.
+- Existing Socket.IO rooms provide a shared lobby, room code, player list and chat.
 
-- `W A S D` or arrow keys: move
-- Mouse: aim (click the arena to lock pointer)
-- Left click: fire
-- `R`: reload
-- `V`: switch first-person / third-person camera
-- `Shift`: sprint
-- `Esc`: release pointer / exit fullscreen
+**Online limitation:** racing rooms can be created and joined, but live vehicle position synchronization, shared race countdown, collision handling and finish-order replication are not implemented. The 3D driving simulation is currently local time-trial gameplay.
 
-**Gameplay scope:** the 3D arena is a local single-player bot survival mode. It is not a PUBG-scale online battle royale and does not yet include networked 3D players, a shrinking zone, vehicles, loot drops or matchmaking. The existing Socket.IO room system remains in place for the other multiplayer games.
-
-## Render deployment
-
-The included `render.yaml` starts the app with `npm start`. Push the project contents to your existing GitHub repository and deploy the latest commit on your existing Render web service.
-
-## V4.2 — Movement, controls and racing
-
-### 3D Battle Arena
-- Added jump, crouch, sprint, slide, stamina and camera toggle.
-- Added in-game settings for mouse sensitivity, field of view and key rebinding.
-- Key bindings and settings are saved in the browser.
-- Local single-player practice against AI bots; this is not an online PUBG-scale battle royale.
-
-### 3D Street Racing
-- Added a Three.js arcade circuit time trial.
-- Select among six original generic car designs, including Supra-inspired coupe and GT-R-inspired AWD styling.
-- Acceleration, braking, steering, handbrake, boost, lap counter, speed and chase camera.
-- Vehicle designs are original approximations and do not use manufacturer logos or licensed 3D models.
-
-### Controls
+## Controls
 Battle Arena: WASD move, Space jump, Ctrl crouch, Shift sprint, C slide, R reload, V camera, mouse aim/fire.
-Racing: W accelerate, S brake/reverse, A/D steer, Space handbrake, Shift boost.
 
+Racing: W accelerate, S brake/reverse, A/D steer, Space handbrake/drift, Shift boost.
+
+## Deployment
+The included `render.yaml` starts the app with `npm start`. Deploy the project contents to your Node.js web service.
