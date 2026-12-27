@@ -1,6 +1,6 @@
 {
   "name": "bahay-ni-jan",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "BAHAY NI JAN v4 - glass multiplayer game house",
   "main": "server.js",
   "scripts": {

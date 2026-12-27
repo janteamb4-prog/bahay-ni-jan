@@ -1,25 +1,36 @@
-# BAHAY NI JAN V4
+# BAHAY NI JAN v4.1
 
-A Node.js + Express + Socket.IO multiplayer game house, configured for Render.
-
-## V4 features
-- Frosted-glass responsive lobby and game-room UI with animated ambient backgrounds.
-- Multiplayer Monopoly-style property game, Snakes & Ladders, server-validated chess, Tic-Tac-Toe and Connect Four.
-- Memory Match (shared deck, turn tracking, pair scoring) and Rock Paper Scissors (simultaneous reveal and round scoring).
-- Pixel Showdown multiplayer top-down arena: FFA/team modes, WASD movement, click-to-hit combat, score tracking and respawns. This is a 2D arena shooter, not a 3D first-person shooter.
-- Room codes, live room list, real-time chat, host room deletion and idle-room cleanup.
+Glassmorphism multiplayer game house built with Node.js, Express and Socket.IO.
 
 ## Run locally
-- Node.js 20+
-- `npm install`
-- `npm start`
-- Open `http://localhost:3000`
 
-## Render
-The included `render.yaml` deploys the Node service. Build command: `npm install`; start command: `npm start`.
+```bash
+npm install
+npm start
+```
 
-## Notes
-- Multiplayer games require players to join the same room in separate browser sessions.
-- Game state is held in server memory; rooms reset when the Render instance restarts or sleeps.
-- Monopoly remains a simplified original property-trading game, not an official licensed Monopoly implementation.
-- The arena shooter is a playable 2D multiplayer prototype. It does not claim to implement a 3D FPS engine, advanced weapon loadouts, or production matchmaking.
+Open `http://localhost:3000`. Node.js 20 or newer is recommended.
+
+## New in v4.1 — 3D Battle Arena
+
+- Three.js 3D arena with first-person and third-person camera options.
+- WASD / arrow-key movement, mouse aiming, click-to-fire, reload and sprint.
+- Seven enemy bots, health, ammo, eliminations and respawning opponents.
+- Fullscreen button available before starting and during play.
+- The 3D game uses the Three.js r128 CDN build, so the browser needs internet access to load the 3D engine.
+
+### Controls
+
+- `W A S D` or arrow keys: move
+- Mouse: aim (click the arena to lock pointer)
+- Left click: fire
+- `R`: reload
+- `V`: switch first-person / third-person camera
+- `Shift`: sprint
+- `Esc`: release pointer / exit fullscreen
+
+**Gameplay scope:** the 3D arena is a local single-player bot survival mode. It is not a PUBG-scale online battle royale and does not yet include networked 3D players, a shrinking zone, vehicles, loot drops or matchmaking. The existing Socket.IO room system remains in place for the other multiplayer games.
+
+## Render deployment
+
+The included `render.yaml` starts the app with `npm start`. Push the project contents to your existing GitHub repository and deploy the latest commit on your existing Render web service.
