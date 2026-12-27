@@ -1,4 +1,4 @@
-/* BAHAY NI JAN V4.6 — open arena collision and server-backed real-player PvP. */
+/* BAHAY NI JAN V4.7 — refined arena visuals and server-backed real-player PvP. */
 (()=> {
  let renderer,scene,camera,player,clock,raf,active=false,third=false,locked=false;
  let keys={},yaw=0,pitch=0,hp=100,ammo=30,reserve=150,kills=0,stamina=100,bots=[],solids=[],lastShot=0,reloading=false,weapon='rifle',mainWeapon='rifle',gun=null,botShots=[];
@@ -13,18 +13,22 @@
  function build(){
   const h=host();scene=new THREE.Scene();const mapPalette={training:[0x9bc8dc,0x536e65],warehouse:[0x8995a5,0x4b535c],desert:[0xe2b477,0xb58a54],city:[0x8799ad,0x555d67]};let palette=mapPalette[arenaMap]||mapPalette.training;scene.background=new THREE.Color(palette[0]);scene.fog=new THREE.Fog(palette[0],arenaMap==='city'?65:48,arenaMap==='desert'?145:110);
   scene.add(new THREE.HemisphereLight(0xe8f7ff,0x53627b,2));let sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-15,28,10);sun.castShadow=true;scene.add(sun);
-  let ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),material(palette[1]));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  let ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:palette[1],roughness:.94,metalness:.02}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+  // Arena floor markings and subtle cover lanes make the play space readable.
+  const grid=new THREE.GridHelper(96,48,0x9fc6d4,0x718c9a);grid.position.y=-.045;grid.material.transparent=true;grid.material.opacity=.17;scene.add(grid);
+  const boundary=new THREE.Mesh(new THREE.RingGeometry(43.5,44,96),new THREE.MeshStandardMaterial({color:0x5fe0d0,emissive:0x164d50,roughness:.45}));boundary.rotation.x=-Math.PI/2;boundary.position.y=.015;scene.add(boundary);
+  for(let i=0;i<4;i++){const light=new THREE.PointLight(0x8bdcff,18,22);light.position.set(i%2?34:-34,8,i<2?-34:34);scene.add(light);} 
   const wall=material(arenaMap==='desert'?0x9c7144:arenaMap==='city'?0x596777:arenaMap==='warehouse'?0x68717d:0x526c80),accent=material(arenaMap==='desert'?0xd7ad70:arenaMap==='city'?0x8799ad:0x8bb9c8,.4,.25);
   // Each arena has a distinct landmark and cover layout.
   // Open arena bounds are handled by player movement, not solid perimeter walls.
-  const layouts={training:[[-23,2,-16,5,2,4],[23,2,16,5,2,4],[-22,2,19,4,2,4],[22,2,-19,4,2,4],[0,1,-30,10,1,2]],warehouse:[[-18,3,-12,12,6,9],[0,3,-12,12,6,9],[18,3,-12,12,6,9],[-18,3,12,12,6,9],[0,3,12,12,6,9],[18,3,12,12,6,9],[0,1,0,3,2,3]],desert:[[-18,1,-14,8,2,5],[16,1,-16,9,2,6],[-15,1,15,10,2,5],[17,1,14,7,2,6],[0,2,-23,12,4,5],[0,1,20,14,2,5]],city:[[-20,6,-15,10,12,10],[0,8,-18,12,16,12],[20,5,-14,9,10,9],[-19,5,15,10,10,10],[3,7,16,12,14,10],[21,4,16,8,8,8],[0,1,0,4,2,4]]};
+  const layouts={training:[[-23,2,-16,5,2,4],[23,2,16,5,2,4],[-22,2,19,4,2,4],[22,2,-19,4,2,4]],warehouse:[[-18,3,-12,12,6,9],[0,3,-12,12,6,9],[18,3,-12,12,6,9],[-18,3,12,12,6,9],[0,3,12,12,6,9],[18,3,12,12,6,9],[0,1,0,3,2,3]],desert:[[-18,1,-14,8,2,5],[16,1,-16,9,2,6],[-15,1,15,10,2,5],[17,1,14,7,2,6],[0,2,-23,12,4,5],[0,1,20,14,2,5]],city:[[-20,6,-15,10,12,10],[0,8,-18,12,16,12],[20,5,-14,9,10,9],[-19,5,15,10,10,10],[3,7,16,12,14,10],[21,4,16,8,8,8],[0,1,0,4,2,4]]};
   (layouts[arenaMap]||layouts.training).forEach((a,i)=>{let o=addBox(a[3],a[4],a[5],a[0],a[1],a[2],i%2?wall:accent);solids.push(o);});
   if(arenaMap==='warehouse'){for(let x=-24;x<=24;x+=12){let lamp=addBox(.35,.3,8,x,8,0,material(0xe6d7a2));}}
   if(arenaMap==='city'){for(let i=0;i<18;i++){let x=(i%6-2.5)*10,z=(Math.floor(i/6)-1)*22;let b=addBox(2,1.2,2,x,.6,z,material(0x394d5d));}}
   if(arenaMap==='desert'){for(let i=0;i<24;i++){let x=((i*17)%58)-29,z=((i*23)%58)-29;if(Math.hypot(x,z)<12||(Math.abs(Math.abs(x)-30)<8&&Math.abs(Math.abs(z)-30)<8))continue;let rock=addBox(1.5+(i%3)*.55,1+(i%4)*.4,1.5+(i%2)*.7,x,.6,z,accent);solids.push(rock);}}
   player=new THREE.Group();let torso=new THREE.Mesh(new THREE.BoxGeometry(.62,1.15,.38),material(0x239a9a));torso.position.y=1.0;player.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),material(0xd5aa89));head.position.y=1.72;player.add(head);scene.add(player);
   camera=new THREE.PerspectiveCamera(settings.fov,Math.max(.1,h.clientWidth/h.clientHeight),.1,180);scene.add(camera);makeGun();
-  bots=matchMode==='pvp'?[]:Array.from({length:8},(_,i)=>bot(i));remotePlayers.clear();clock=new THREE.Clock();renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.domElement.className='b3d-canvas';h.insertBefore(renderer.domElement,h.firstChild);
+  bots=matchMode==='pvp'?[]:Array.from({length:8},(_,i)=>bot(i));remotePlayers.clear();clock=new THREE.Clock();renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.domElement.className='b3d-canvas';h.insertBefore(renderer.domElement,h.firstChild);
   renderer.domElement.addEventListener('click',()=>{if(active&&!matchMedia('(pointer:coarse)').matches)renderer.domElement.requestPointerLock?.();});renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&active)shoot();});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());builtMap=arenaMap;
  }
  function makeGun(){if(gun)camera.remove(gun);gun=new THREE.Group();let metal=material(weapon==='rifle'?0x263744:0x424b55,.75,.25),grip=material(0x171c23);let barrel=new THREE.Mesh(new THREE.BoxGeometry(weapon==='pistol'?.09:.12,.13,weapon==='rifle'?.85:weapon==='shotgun'?.95:.48),metal);barrel.position.set(.28,-.23,-.65);gun.add(barrel);let body=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.42),metal);body.position.set(.28,-.31,-.36);gun.add(body);let handle=new THREE.Mesh(new THREE.BoxGeometry(.11,.27,.13),grip);handle.position.set(.28,-.48,-.25);handle.rotation.x=-.18;gun.add(handle);let sight=new THREE.Mesh(new THREE.BoxGeometry(.06,.07,.08),grip);sight.position.set(.28,-.18,-.42);gun.add(sight);camera.add(gun);}

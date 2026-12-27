@@ -59,3 +59,9 @@ The included `render.yaml` starts the app with `npm start`. Deploy the project c
 - The host selects the arena and presses **Start Match**. Other players wait in the same room.
 - Move with WASD, aim with the mouse, click to fire, use R to reload, Q to switch to pistol, Space to jump, Shift to sprint, Ctrl to crouch, and C to slide.
 - PvP server relays player transforms, rate-limits movement and firing, validates range/aim, and rejects shots blocked by the selected map's cover.
+
+
+## v4.7 visual and driving update
+- Refined Battle Arena floor, lighting, grid markings and cover readability; removed the Training Yard center-lane blocker.
+- Racing now uses a closer third-person chase camera that follows the car direction smoothly.
+- Reworked throttle, braking, reverse, speed-sensitive steering, drift and visible wheel steering/rotation for easier, more natural handling.
