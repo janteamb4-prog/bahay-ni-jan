@@ -52,3 +52,10 @@ body{background:radial-gradient(ellipse at 12% 8%,#c9dcff 0,transparent 34%),rad
 
 /* Combat feedback */
 .battle3d-stage.damaged:after{content:'';position:absolute;inset:0;pointer-events:none;border:12px solid #ff263b;box-shadow:inset 0 0 90px 24px #ff152b99;animation:damagePulse .18s ease-out;z-index:6}.b3d-start-actions button:disabled{opacity:.5;cursor:wait}@keyframes damagePulse{from{opacity:1}to{opacity:.2}}
+
+/* Racing garage preview and touch-friendly driving controls */
+.race-start{background:linear-gradient(90deg,#07172bdc 0%,#07172b9c 38%,#07172b18 78%);backdrop-filter:none;place-items:center start}
+.race-start-card{width:min(100%,370px);margin-left:clamp(8px,2vw,24px);background:linear-gradient(145deg,#14243beF,#14243bc9);backdrop-filter:blur(12px)}
+.race-touch-controls{display:none;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;background:#14233a}
+.race-touch-controls button{min-width:48px;min-height:42px;border:1px solid #ffffff35;border-radius:10px;background:#ffffff18;color:#fff;font-weight:800;touch-action:none}
+@media(max-width:700px){.race-start{place-items:center;background:#07172b80}.race-start-card{margin:0;width:min(100%,350px)}.race-touch-controls{display:flex}.race-controls>span{max-width:100%;line-height:1.6}}

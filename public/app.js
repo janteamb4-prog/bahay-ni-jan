@@ -25,6 +25,7 @@ function renderRoom(r){
   $('playersList').innerHTML=r.players.map((p,i)=>`<span class="player-chip">${i===0?'👑':'●'} ${esc(p.name)}${p.mark?' · '+p.mark.toUpperCase():''}</span>`).join('');
   $('deleteRoomBtn').classList.toggle('hidden',r.host!==socket.id);
   if(r.game==='battle3d'&&$('battle3dFrame')){ $('gameHint').textContent='3D arena lobby · '+r.players.length+' player(s) in this room. Bot modes are playable locally; real-time 3D player combat is not yet synchronized.'; return; }
+  if(r.game==='racing3d'&&$('racing3dFrame')){ $('gameHint').textContent='Racing garage · '+r.players.length+' player(s) in this room. Choose a car and map, then start a local time trial.'; return; }
   const board=$('gameBoard'),controls=$('gameControls');controls.innerHTML='';
   if(r.game==='snake'){
     const order=r.players.map(x=>x.id),active=order[r.state.turn%Math.max(1,order.length)];

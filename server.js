@@ -65,7 +65,10 @@ function winnerLine(cells,mark,n=3,rows=3,cols=3){
 io.on('connection',socket=>{
   socket.emit('rooms:list',[...rooms.values()].map(roomSummary));
   socket.on('rooms:request',()=>emitRoomList());
-  socket.on('room:create',({name,game},cb=()=>{})=>{
+  socket.on('room:create',(payload={},cb=()=>{})=>{
+    const name=payload.name;
+    let game=String(payload.game||'').trim().toLowerCase();
+    if(game==='racing'||game==='race') game='racing3d';
     if(!games.has(game)) return sendError(cb,'Choose a valid game.');
     const code=makeCode(); const r={code,game,host:null,players:new Map(),messages:[],state:newGameState(game),started:false,lastActivity:Date.now()};
     rooms.set(code,r); joinRoom(socket,r,name); cb({room:publicRoom(r)});

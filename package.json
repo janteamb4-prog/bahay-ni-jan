@@ -1,7 +1,7 @@
 {
   "name": "bahay-ni-jan",
-  "version": "4.4.0",
-  "description": "BAHAY NI JAN game house with improved 3D shooter and racing",
+  "version": "4.5.0",
+  "description": "BAHAY NI JAN game house with reworked 3D shooter and racing controls",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
