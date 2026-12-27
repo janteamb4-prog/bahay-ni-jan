@@ -34,3 +34,22 @@ Open `http://localhost:3000`. Node.js 20 or newer is recommended.
 ## Render deployment
 
 The included `render.yaml` starts the app with `npm start`. Push the project contents to your existing GitHub repository and deploy the latest commit on your existing Render web service.
+
+## V4.2 — Movement, controls and racing
+
+### 3D Battle Arena
+- Added jump, crouch, sprint, slide, stamina and camera toggle.
+- Added in-game settings for mouse sensitivity, field of view and key rebinding.
+- Key bindings and settings are saved in the browser.
+- Local single-player practice against AI bots; this is not an online PUBG-scale battle royale.
+
+### 3D Street Racing
+- Added a Three.js arcade circuit time trial.
+- Select among six original generic car designs, including Supra-inspired coupe and GT-R-inspired AWD styling.
+- Acceleration, braking, steering, handbrake, boost, lap counter, speed and chase camera.
+- Vehicle designs are original approximations and do not use manufacturer logos or licensed 3D models.
+
+### Controls
+Battle Arena: WASD move, Space jump, Ctrl crouch, Shift sprint, C slide, R reload, V camera, mouse aim/fire.
+Racing: W accelerate, S brake/reverse, A/D steer, Space handbrake, Shift boost.
+

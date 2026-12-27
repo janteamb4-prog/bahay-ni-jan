@@ -1,7 +1,7 @@
 {
   "name": "bahay-ni-jan",
-  "version": "4.1.0",
-  "description": "BAHAY NI JAN v4 - glass multiplayer game house",
+  "version": "4.2.0",
+  "description": "BAHAY NI JAN glassmorphism game house with 3D shooter and racing",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

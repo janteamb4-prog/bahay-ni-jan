@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf2ff"><title>BAHAY NI JAN — Play together</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="ambient a"></div><div class="ambient b"></div>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">BJ</span><span>BAHAY <b>NI JAN</b><small>THE ONLINE GAME HOUSE</small></span></a>
+  <div class="top-right"><span class="status-dot"></span><span>REAL-TIME ARCADE</span></div>
+</header>
+<main>
+<section class="hero">
+  <div class="eyebrow">✦ YOUR FRIENDS. YOUR GAMES. YOUR HOUSE.</div>
+  <h1>Game night starts<br><span>right here.</span></h1>
+  <p class="hero-copy">A little competition, a lot of fun. Create a room, invite your people, and play together.</p>
+</section>
+<section class="lobby glass">
+  <div class="section-head"><div><span class="kicker">PLAYER LOBBY</span><h2>Enter the game house</h2></div><span class="pill">UP TO 8 PLAYERS</span></div>
+  <div class="lobby-grid">
+    <label class="field"><span>Your player name</span><input id="playerName" maxlength="18" placeholder="e.g. Jan" value=""></label>
+    <label class="field"><span>Choose a game</span><select id="gameSelect"><option value="snake">🐍 Snake and Ladder</option><option value="monopoly">🏠 Monopoly</option><option value="chess">♟ Chess</option><option value="shooter">🎯 Pixel Showdown (2D multiplayer arena)</option><option value="battle3d">🪖 3D Battle Arena (FPS / TPS)</option><option value="racing3d">🏁 3D Street Racing</option><option value="tictactoe">⭕ Tic-Tac-Toe</option><option value="connect4">🔴 Connect Four</option><option value="memory">🧠 Memory Match</option><option value="rps">✊ Rock Paper Scissors</option></select></label>
+  </div>
+  <div class="lobby-layout"><div><div class="lobby-actions"><button class="btn primary" id="createBtn">＋ Create room <span>↗</span></button><div class="join-wrap"><input id="roomCode" placeholder="ROOM CODE" maxlength="6"><button class="btn secondary" id="joinBtn">Join room</button></div></div><p id="lobbyNote" class="note">Create a room or join an open room. Rooms close after 20 minutes without activity.</p></div><aside class="rooms-panel"><div class="rooms-panel-head"><b>OPEN ROOMS</b><span class="live-label">● LIVE</span></div><div id="availableRooms" class="available-rooms"><div class="room-empty">Loading rooms…</div></div></aside></div>
+  
+</section>
+<section class="games-section">
+  <div class="section-head"><div><span class="kicker">PICK YOUR PLAYGROUND</span><h2>Choose a game</h2></div><span class="muted">2-player friendly · Multiplayer ready</span></div>
+  <div class="game-grid">
+    <article class="game-card" data-game="snake"><div class="game-art snake-art">🐍<span>01</span></div><div class="game-info"><div class="game-meta">BOARD GAME · 2–8 PLAYERS</div><h3>Snake & Ladder</h3><p>Animated dice, snakes, ladders, and turn-based multiplayer.</p></div></article>
+    <article class="game-card" data-game="monopoly"><div class="game-art mono-art">🏠<span>02</span></div><div class="game-info"><div class="game-meta">STRATEGY · 2–8 PLAYERS</div><h3>Monopoly</h3><p>Buy properties, collect rent, build houses, and bankrupt rivals.</p></div></article>
+    <article class="game-card" data-game="chess"><div class="game-art chess-art">♟<span>03</span></div><div class="game-info"><div class="game-meta">CLASSIC · 2 PLAYERS</div><h3>Chess</h3><p>A quiet board. A very loud checkmate.</p></div></article>
+    <article class="game-card" data-game="shooter"><div class="game-art shoot-art">🎯<span>04</span></div><div class="game-info"><div class="game-meta">ARCADE · 2–8 PLAYERS</div><h3>Pixel Showdown</h3><p>Move, aim, fight in teams or free-for-all, and respawn.</p></div></article>
+    <article class="game-card battle3d-card" data-game="battle3d"><div class="game-art battle3d-art">🪖<span>09</span></div><div class="game-info"><div class="game-meta">3D SHOOTER · SOLO VS BOTS</div><h3>3D Battle Arena</h3><p>First-person or third-person combat, enemy bots, health, ammo, and fullscreen play.</p></div></article>
+    <article class="game-card racing3d-card" data-game="racing3d"><div class="game-art racing3d-art">🏎️<span>10</span></div><div class="game-info"><div class="game-meta">3D RACING · SOLO TIME TRIAL</div><h3>3D Street Racing</h3><p>Choose a car, race a circuit, tune controls and chase your best lap.</p></div></article>
+    <article class="game-card" data-game="tictactoe"><div class="game-art chess-art">⭕<span>05</span></div><div class="game-info"><div class="game-meta">CLASSIC · 2 PLAYERS</div><h3>Tic-Tac-Toe</h3><p>Three in a row wins.</p></div></article>
+    <article class="game-card" data-game="connect4"><div class="game-art mono-art">🔴<span>06</span></div><div class="game-info"><div class="game-meta">STRATEGY · 2 PLAYERS</div><h3>Connect Four</h3><p>Drop discs and connect four.</p></div></article>
+    <article class="game-card" data-game="memory"><div class="game-art memory-art">🧠<span>07</span></div><div class="game-info"><div class="game-meta">MEMORY · 2–6 PLAYERS</div><h3>Memory Match</h3><p>Find matching pairs and outscore your friends.</p></div></article>
+    <article class="game-card" data-game="rps"><div class="game-art rps-art">✊<span>08</span></div><div class="game-info"><div class="game-meta">QUICK DUEL · 2 PLAYERS</div><h3>Rock Paper Scissors</h3><p>Choose secretly, reveal together, win the round.</p></div></article>
+  </div>
+</section>
+<section id="gameRoom" class="room glass hidden">
+  <div class="room-head"><div><span class="kicker">YOU'RE IN THE HOUSE</span><h2 id="roomTitle">Game room</h2><div class="room-code">ROOM CODE <strong id="roomCodeLabel">------</strong><button id="copyCode" class="copy">COPY</button></div></div><div class="room-actions"><button id="deleteRoomBtn" class="delete-room hidden">Delete room</button><button id="leaveBtn" class="leave">Leave room</button></div></div>
+  <div class="room-layout">
+    <div class="play-area"><div class="players-line"><span class="kicker">PLAYERS</span><div id="playersList"></div></div><div id="gameBoard" class="game-board"></div><p id="gameHint" class="game-hint">Waiting for players...</p><div id="gameControls" class="game-controls"></div></div>
+    <aside class="chat-panel"><div class="chat-head"><span>💬 Game chat</span><span class="live-label">● LIVE</span></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Say hello to your room 👋</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="240" placeholder="Send a message..."><button aria-label="Send">➤</button></form></aside>
+  </div>
+</section>
+<footer><span>© 2026 BAHAY NI JAN</span><span>MADE FOR THE JOY OF PLAYING TOGETHER ✦</span></footer>
+</main>
+<div id="toast" class="toast"></div>
+<script src="/socket.io/socket.io.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/battle3d.js"></script><script src="/racing3d.js"></script><script src="/app.js"></script>
+</body></html>
