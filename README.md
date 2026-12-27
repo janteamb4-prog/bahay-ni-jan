@@ -42,3 +42,20 @@ Racing: W / Up accelerate, S / Down brake/reverse, A/D / Left/Right steer, Space
 
 The `room:create` handler normalizes legacy `racing` / `race` game values to `racing3d`, preventing the stale game-key validation error. Deploy `server.js` together with the updated `public/` directory.
 The included `render.yaml` starts the app with `npm start`. Deploy the project contents to your Node.js web service.
+
+
+## Version 4.6 gameplay fixes
+
+- Racing chase camera uses a damped follow heading, so steering no longer snaps the camera around with the car.
+- Racing circuit expanded to a 132.5-unit centerline radius with a much larger environment and map scenery.
+- Shooter arena perimeter is open; movement uses world bounds and collision sliding rather than enclosing boundary walls. Training-yard cover was repositioned to keep the spawn route clear, with a safe-spawn search.
+- Added a real-player-only PvP mode for 3D Battle Arena. The room host can start when at least two people are present; bots are disabled. Socket.IO relays player transforms and validates shot cooldown, range, and aim direction on the server. Players cannot join an already-started PvP match.
+- PvP remains dependent on the Render web service's Socket.IO connection. Use a Render instance/configuration that supports persistent WebSocket connections.
+
+### PvP controls
+
+- Create or join a **3D Battle Arena** room with at least two real players.
+- In the 3D lobby choose **Player vs. Player (PvP only — real players, no bots)**.
+- The host selects the arena and presses **Start Match**. Other players wait in the same room.
+- Move with WASD, aim with the mouse, click to fire, use R to reload, Q to switch to pistol, Space to jump, Shift to sprint, Ctrl to crouch, and C to slide.
+- PvP server relays player transforms, rate-limits movement and firing, validates range/aim, and rejects shots blocked by the selected map's cover.

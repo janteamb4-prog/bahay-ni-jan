@@ -1,7 +1,7 @@
 {
   "name": "bahay-ni-jan",
-  "version": "4.5.0",
-  "description": "BAHAY NI JAN game house with reworked 3D shooter and racing controls",
+  "version": "4.6.0",
+  "description": "BAHAY NI JAN game house with expanded racing world, independent chase camera and server-backed PvP combat",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

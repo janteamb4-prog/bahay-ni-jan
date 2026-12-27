@@ -20,6 +20,19 @@ const LADDERS = {2:38,7:14,8:31,15:26,21:42,28:84,36:44,51:67,71:91,78:98,87:94}
 const makeCode = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 const cleanName = n => String(n || 'Player').trim().slice(0,18) || 'Player';
 
+const B3D_BLOCKS = {
+  training:[[-23,-16,5,4],[23,16,5,4],[-22,19,4,4],[22,-19,4,4],[0,-30,10,2]],
+  warehouse:[[-18,-12,12,9],[0,-12,12,9],[18,-12,12,9],[-18,12,12,9],[0,12,12,9],[18,12,12,9],[0,0,3,3]],
+  desert:[[-18,-14,8,5],[16,-16,9,6],[-15,15,10,5],[17,14,7,6],[0,-23,12,5],[0,20,14,5]],
+  city:[[-20,-15,10,10],[0,-18,12,12],[20,-14,9,9],[-19,15,10,10],[3,16,12,10],[21,16,8,8],[0,0,4,4]]
+};
+function b3dBlocked(map,x,z,r=.45){
+  const blocks=[...(B3D_BLOCKS[map]||B3D_BLOCKS.training)];
+  if(map==='desert')for(let i=0;i<24;i++){const rx=((i*17)%58)-29,rz=((i*23)%58)-29;if(Math.hypot(rx,rz)<12||(Math.abs(Math.abs(rx)-30)<8&&Math.abs(Math.abs(rz)-30)<8))continue;blocks.push([rx,rz,1.5+(i%3)*.55,1.5+(i%2)*.7]);}
+  return blocks.some(([cx,cz,w,d])=>x+r>cx-w/2&&x-r<cx+w/2&&z+r>cz-d/2&&z-r<cz+d/2);
+}
+function b3dLineBlocked(map,x1,z1,x2,z2){const steps=Math.max(8,Math.ceil(Math.hypot(x2-x1,z2-z1)/1.2));for(let i=1;i<steps;i++){const t=i/steps;if(b3dBlocked(map,x1+(x2-x1)*t,z1+(z2-z1)*t,.08))return true;}return false;}
+
 function newGameState(game) {
   if (game === 'snake') return { positions:{}, winner:null, turn:0, lastRoll:null };
   if (game === 'monopoly') return { positions:{}, cash:{}, properties:{}, turn:0, lastRoll:null, pending:null, jailed:{}, doubles:0, bankrupt:[] };
@@ -27,7 +40,7 @@ function newGameState(game) {
   if (game === 'tictactoe') return { cells:Array(9).fill(''), turn:'X', winner:null, draw:false, marks:{} };
   if (game === 'connect4') return { cells:Array(42).fill(''), turn:'R', winner:null, draw:false, marks:{} };
   if (game === 'shooter') return { scores:{}, startedAt:Date.now(), players:{}, kills:[], mode:'ffa' };
-  if (game === 'battle3d') return { mode:'solo-bots', engine:'threejs' };
+  if (game === 'battle3d') return { mode:'pvp-only', engine:'threejs', pvp:{started:false,map:'training',players:{},kills:{}} };
   if (game === 'memory') return { deck:memoryDeck(), flipped:[], matched:[], turn:0, scores:{}, lastMatch:null, winner:null };
   if (game === 'rps') return { choices:{}, round:1, wins:{}, result:null };
   return {};
@@ -50,7 +63,7 @@ function joinRoom(socket,r,name) {
   socket.join(r.code); socket.data.roomCode=r.code; touch(r); emitRoom(r);
 }
 function leaveRoom(socket,r) {
-  r.players.delete(socket.id); socket.leave(r.code); socket.data.roomCode=null; touch(r);
+  r.players.delete(socket.id); if(r.game==='battle3d'&&r.state.pvp?.players){delete r.state.pvp.players[socket.id];delete r.state.pvp.kills?.[socket.id];if(r.players.size<2)r.state.pvp.started=false;io.to(r.code).emit('battle3d:state',r.state);} socket.leave(r.code); socket.data.roomCode=null; touch(r);
   if(r.host===socket.id) r.host=r.players.keys().next().value||null;
   if(!r.players.size) r.started=false;
   emitRoom(r);
@@ -77,6 +90,7 @@ io.on('connection',socket=>{
     const r=rooms.get(String(code||'').toUpperCase());
     if(!r) return sendError(cb,'Room not found.');
     const max=['chess','tictactoe','connect4'].includes(r.game)?2:r.game==='monopoly'||r.game==='memory'?6:r.game==='rps'?2:8;
+    if(r.game==='battle3d'&&r.state.pvp?.started)return sendError(cb,'This PvP match is already in progress. Join when the host opens a new match.');
     if(r.players.size>=max) return sendError(cb,'This room is full.');
     if([...r.players.keys()].includes(socket.id)) return cb({room:publicRoom(r)});
     joinRoom(socket,r,name); cb({room:publicRoom(r)});
@@ -151,6 +165,32 @@ io.on('connection',socket=>{
       s.choices[socket.id]=action.choice;
       if([...r.players.keys()].every(id=>s.choices[id])){const ids=[...r.players.keys()],a=s.choices[ids[0]],b=s.choices[ids[1]],win=a===b?-1:({rock:'scissors',paper:'rock',scissors:'paper'}[a]===b?0:1);s.result={choices:ids.map(id=>({name:r.players.get(id).name,choice:s.choices[id]})),winner:win<0?'Draw':r.players.get(ids[win]).name};if(win>=0)s.wins[ids[win]]=(s.wins[ids[win]]||0)+1;s.choices={};s.round++;}
       return gameEvent(r,{type:'rps-update'});
+    }
+    if(r.game==='battle3d'){
+      const pvp=s.pvp||(s.pvp={started:false,map:'training',players:{},kills:{}});
+      if(action.type==='pvp-start'){
+        if(r.host!==socket.id)return socket.emit('game:error','Only the room host can start this PvP match.');
+        if(r.players.size<2)return socket.emit('game:error','PvP needs at least two real players. Bots are not allowed.');
+        pvp.started=true;pvp.map=['training','warehouse','desert','city'].includes(action.map)?action.map:'training';pvp.players={};pvp.kills={};
+        const spawnPoints=[[-30,-30],[30,-30],[-30,30],[30,30],[0,-36],[0,36],[-36,0],[36,0]];let i=0;for(const id of r.players.keys()){const spot=spawnPoints[i%spawnPoints.length],x=spot[0],z=spot[1];pvp.players[id]={x,z,yaw:Math.atan2(x,z),hp:100};pvp.kills[id]=0;i++;}
+        touch(r);io.to(r.code).emit('battle3d:state',s);emitRoom(r);return;
+      }
+      if(action.type==='pvp-move'){
+        if(!pvp.started||!pvp.players[socket.id]||pvp.players[socket.id].hp<=0)return;
+        const now=Date.now();if(socket.data.b3dMoveAt&&now-socket.data.b3dMoveAt<35)return;socket.data.b3dMoveAt=now;
+        const v=pvp.players[socket.id];const x=Number(action.x),z=Number(action.z),yaw=Number(action.yaw);
+        if(Number.isFinite(x)&&Number.isFinite(z)&&Number.isFinite(yaw)){const elapsed=Math.min(.25,Math.max(.035,(now-(v.lastMoveAt||now-50))/1000)),dx=x-v.x,dz=z-v.z,dist=Math.hypot(dx,dz),maxStep=elapsed*15+0.8,scale=dist>maxStep?maxStep/dist:1;const nx=Math.max(-44,Math.min(44,v.x+dx*scale)),nz=Math.max(-44,Math.min(44,v.z+dz*scale));if(!b3dBlocked(pvp.map,nx,nz,.45)){v.x=nx;v.z=nz;}else{if(!b3dBlocked(pvp.map,nx,v.z,.45))v.x=nx;if(!b3dBlocked(pvp.map,v.x,nz,.45))v.z=nz;}v.yaw=yaw;v.lastMoveAt=now;}
+        touch(r);io.to(r.code).emit('battle3d:state',s);return;
+      }
+      if(action.type==='pvp-shoot'){
+        if(!pvp.started||!pvp.players[socket.id])return;
+        const target=String(action.target||''),from=pvp.players[socket.id],to=pvp.players[target];if(!from||from.hp<=0||!to||target===socket.id||to.hp<=0)return;
+        const now=Date.now();if(socket.data.b3dShotAt&&now-socket.data.b3dShotAt<180)return;socket.data.b3dShotAt=now;
+        const dx=to.x-from.x,dz=to.z-from.z,dist=Math.hypot(dx,dz);if(dist>62)return;
+        const targetYaw=Math.atan2(-dx,-dz),delta=Math.atan2(Math.sin(targetYaw-from.yaw),Math.cos(targetYaw-from.yaw));if(Math.abs(delta)>.32||b3dLineBlocked(pvp.map,from.x,from.z,to.x,to.z))return;
+        const damage=action.weapon==='shotgun'?65:action.weapon==='pistol'?24:34;to.hp=Math.max(0,to.hp-damage);if(to.hp===0){pvp.kills[socket.id]=(pvp.kills[socket.id]||0)+1;setTimeout(()=>{const roomNow=rooms.get(r.code),pl=roomNow?.state?.pvp?.players?.[target];if(pl&&roomNow.state.pvp.started){pl.hp=100;const spawns=[[-30,-30],[30,-30],[-30,30],[30,30],[0,-36],[0,36],[-36,0],[36,0]],idx=Math.max(0,[...roomNow.players.keys()].indexOf(target))%spawns.length;pl.x=spawns[idx][0];pl.z=spawns[idx][1];pl.yaw=Math.atan2(pl.x,pl.z);io.to(r.code).emit('battle3d:state',roomNow.state);}},2200);}
+        touch(r);io.to(r.code).emit('battle3d:state',s);return;
+      }
     }
     if(r.game==='shooter'){
       if(action.type==='start'){s.startedAt=Date.now();s.mode=action.mode==='teams'?'teams':'ffa';for(const id of r.players.keys()){s.players[id]=s.players[id]||{x:.15+Math.random()*.7,y:.15+Math.random()*.7,hp:100,team:[...r.players.keys()].indexOf(id)%2};}return gameEvent(r,{type:'shooter-start'});}
