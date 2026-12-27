@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 3000;
 const IDLE_MS = 20 * 60 * 1000;
 app.use(express.static('public'));
 const rooms = new Map();
-const games = new Set(['snake','monopoly','chess','shooter','tictactoe','connect4']);
+const games = new Set(['snake','monopoly','chess','shooter','tictactoe','connect4','memory','rps']);
 const MONO = [
 ['GO','go',0],['Mediterranean Avenue','property',60,2,'brown'],['Community Chest','chest',0],['Baltic Avenue','property',60,4,'brown'],['Income Tax','tax',200],['Reading Railroad','railroad',200,25],['Oriental Avenue','property',100,6,'lightblue'],['Chance','chance',0],['Vermont Avenue','property',100,6,'lightblue'],['Connecticut Avenue','property',120,8,'lightblue'],['Jail / Just Visiting','jail',0],['St. Charles Place','property',140,10,'pink'],['Electric Company','utility',150],['States Avenue','property',140,10,'pink'],['Virginia Avenue','property',160,12,'pink'],['Pennsylvania Railroad','railroad',200,25],['St. James Place','property',180,14,'orange'],['Community Chest','chest',0],['Tennessee Avenue','property',180,14,'orange'],['New York Avenue','property',200,16,'orange'],['Free Parking','free',0],['Kentucky Avenue','property',220,18,'red'],['Chance','chance',0],['Indiana Avenue','property',220,18,'red'],['Illinois Avenue','property',240,20,'red'],['B&O Railroad','railroad',200,25],['Atlantic Avenue','property',260,22,'yellow'],['Ventnor Avenue','property',260,22,'yellow'],['Water Works','utility',150],['Marvin Gardens','property',280,24,'yellow'],['Go To Jail','gotojail',0],['Pacific Avenue','property',300,26,'green'],['North Carolina Avenue','property',300,26,'green'],['Community Chest','chest',0],['Pennsylvania Avenue','property',320,28,'green'],['Short Line','railroad',200,25],['Chance','chance',0],['Park Place','property',350,35,'blue'],['Luxury Tax','tax',100],['Boardwalk','property',400,50,'blue']
 ];
@@ -26,11 +26,15 @@ function newGameState(game) {
   if (game === 'chess') return { fen:new Chess().fen(), turn:'w', winner:null, history:[] };
   if (game === 'tictactoe') return { cells:Array(9).fill(''), turn:'X', winner:null, draw:false, marks:{} };
   if (game === 'connect4') return { cells:Array(42).fill(''), turn:'R', winner:null, draw:false, marks:{} };
-  if (game === 'shooter') return { scores:{}, startedAt:Date.now() };
+  if (game === 'shooter') return { scores:{}, startedAt:Date.now(), players:{}, kills:[], mode:'ffa' };
+  if (game === 'memory') return { deck:memoryDeck(), flipped:[], matched:[], turn:0, scores:{}, lastMatch:null, winner:null };
+  if (game === 'rps') return { choices:{}, round:1, wins:{}, result:null };
   return {};
 }
-function roomSummary(r) { return { code:r.code, game:r.game, players:[...r.players.values()].map(p=>({id:p.id,name:p.name,mark:p.mark})), maxPlayers:['chess','tictactoe','connect4'].includes(r.game)?2:r.game==='monopoly'?6:8, started:r.started, lastActivity:r.lastActivity }; }
-function publicRoom(r) { return { ...roomSummary(r), state:r.state, host:r.host }; }
+function memoryDeck(){const icons=['🍓','🍋','🍇','🍉','🍒','🥝','🍍','🥑'];return [...icons,...icons].sort(()=>Math.random()-.5);}
+function roomSummary(r) { return { code:r.code, game:r.game, players:[...r.players.values()].map(p=>({id:p.id,name:p.name,mark:p.mark})), maxPlayers:['chess','tictactoe','connect4'].includes(r.game)?2:r.game==='monopoly'||r.game==='memory'?6:r.game==='rps'?2:8, started:r.started, lastActivity:r.lastActivity }; }
+function visibleState(r){const state=JSON.parse(JSON.stringify(r.state));if(r.game==='rps'&&!state.result)state.choices=Object.fromEntries(Object.keys(state.choices||{}).map(id=>[id,true]));return state;}
+function publicRoom(r) { return { ...roomSummary(r), state:visibleState(r), host:r.host }; }
 function touch(r) { r.lastActivity=Date.now(); }
 function emitRoom(r) { io.to(r.code).emit('room:update',publicRoom(r)); emitRoomList(); }
 function emitRoomList() { io.emit('rooms:list',[...rooms.values()].map(roomSummary).filter(r=>r.players.length < r.maxPlayers).sort((a,b)=>b.lastActivity-a.lastActivity)); }
@@ -40,6 +44,7 @@ function joinRoom(socket,r,name) {
   const existing=roomFor(socket); if(existing && existing.code!==r.code) leaveRoom(socket,existing);
   const mark = r.game==='chess' ? (r.players.size===0?'w':'b') : r.game==='tictactoe' ? (r.players.size===0?'X':'O') : r.game==='connect4' ? (r.players.size===0?'R':'Y') : null;
   r.players.set(socket.id,{id:socket.id,name:cleanName(name),mark});
+  if(r.game==='shooter'&&Object.keys(r.state.players||{}).length){r.state.players[socket.id]={x:.1+Math.random()*.8,y:.15+Math.random()*.7,hp:100,team:(r.players.size-1)%2};}
   if(!r.host) r.host=socket.id;
   socket.join(r.code); socket.data.roomCode=r.code; touch(r); emitRoom(r);
 }
@@ -49,7 +54,7 @@ function leaveRoom(socket,r) {
   if(!r.players.size) r.started=false;
   emitRoom(r);
 }
-function gameEvent(r,event){ touch(r); io.to(r.code).emit('game:event',{...event,state:r.state}); emitRoom(r); }
+function gameEvent(r,event){ touch(r); io.to(r.code).emit('game:event',{...event,state:visibleState(r)}); emitRoom(r); }
 function winnerLine(cells,mark,n=3,rows=3,cols=3){
   const dirs=[[0,1],[1,0],[1,1],[1,-1]];
   for(let i=0;i<cells.length;i++) if(cells[i]===mark){const row=Math.floor(i/cols),col=i%cols;for(const [dr,dc] of dirs){let ok=true;for(let k=1;k<n;k++){const rr=row+dr*k,cc=col+dc*k;if(rr<0||rr>=rows||cc<0||cc>=cols||cells[rr*cols+cc]!==mark){ok=false;break;}}if(ok)return true;}}
@@ -67,7 +72,7 @@ io.on('connection',socket=>{
   socket.on('room:join',({name,code},cb=()=>{})=>{
     const r=rooms.get(String(code||'').toUpperCase());
     if(!r) return sendError(cb,'Room not found.');
-    const max=['chess','tictactoe','connect4'].includes(r.game)?2:r.game==='monopoly'?6:8;
+    const max=['chess','tictactoe','connect4'].includes(r.game)?2:r.game==='monopoly'||r.game==='memory'?6:r.game==='rps'?2:8;
     if(r.players.size>=max) return sendError(cb,'This room is full.');
     if([...r.players.keys()].includes(socket.id)) return cb({room:publicRoom(r)});
     joinRoom(socket,r,name); cb({room:publicRoom(r)});
@@ -126,7 +131,28 @@ io.on('connection',socket=>{
       if(action.type==='endturn'){if(s.pending)return socket.emit('game:error','Buy or pass before ending your turn.');s.turn=(s.turn+1)%order.length;return gameEvent(r,{type:'monopoly-turn'});}
       if(action.type==='build'){const idx=Number(action.tile),tile=MONO[idx];if(!tile||tile[1]!=='property'||s.properties[idx]!==socket.id)return socket.emit('game:error','You must own this property to build.');if(s.cash[socket.id]<100)return socket.emit('game:error','Building costs ₱100.');s.houses=s.houses||{};if((s.houses[idx]||0)>=4)return socket.emit('game:error','Maximum 4 houses per property.');s.houses[idx]=(s.houses[idx]||0)+1;s.cash[socket.id]-=100;return gameEvent(r,{type:'monopoly-build',message:`${p.name} built on ${tile[0]}.`});}
     }
-    if(r.game==='shooter'&&action.type==='shoot')return gameEvent(r,{type:'shot',by:p.name,x:Math.max(0,Math.min(1,Number(action.x)||.5)),y:Math.max(0,Math.min(1,Number(action.y)||.5))});
+    if(r.game==='memory'&&action.type==='flip'){
+      const memoryOrder=[...r.players.keys()];if(memoryOrder[s.turn%memoryOrder.length]!==socket.id)return socket.emit('game:error','Wait for your turn.');
+      if(r.players.size<2)return socket.emit('game:error','Invite at least one opponent first.');
+      if(r.state.winner||r.state.flipped.length>=2||r.state.matched.includes(action.index)||r.state.flipped.includes(action.index))return;
+      if(!s.scores[p.id])s.scores[p.id]=0;
+      s.flipped.push(cardIndex);
+      if(s.flipped.length===2){const [a,b]=s.flipped;if(s.deck[a]===s.deck[b]){s.matched.push(a,b);s.scores[p.id]++;s.lastMatch={player:p.name,match:true};s.flipped=[];if(s.matched.length===16)s.winner=p.name;}else{s.lastMatch={player:p.name,match:false};s.turn=(s.turn+1)%r.players.size;setTimeout(()=>{if(rooms.get(r.code)!==r||r.state.flipped.length!==2)return;r.state.flipped=[];gameEvent(r,{type:'memory-hide'});},1100);}}
+      return gameEvent(r,{type:'memory-flip'});
+    }
+    if(r.game==='rps'&&action.type==='next'){if(!s.result)return;s.result=null;return gameEvent(r,{type:'rps-next'});}
+    if(r.game==='rps'&&action.type==='choose'){
+      if(r.players.size<2)return socket.emit('game:error','Invite an opponent first.');
+      if(!['rock','paper','scissors'].includes(action.choice)||s.choices[socket.id])return;
+      s.choices[socket.id]=action.choice;
+      if([...r.players.keys()].every(id=>s.choices[id])){const ids=[...r.players.keys()],a=s.choices[ids[0]],b=s.choices[ids[1]],win=a===b?-1:({rock:'scissors',paper:'rock',scissors:'paper'}[a]===b?0:1);s.result={choices:ids.map(id=>({name:r.players.get(id).name,choice:s.choices[id]})),winner:win<0?'Draw':r.players.get(ids[win]).name};if(win>=0)s.wins[ids[win]]=(s.wins[ids[win]]||0)+1;s.choices={};s.round++;}
+      return gameEvent(r,{type:'rps-update'});
+    }
+    if(r.game==='shooter'){
+      if(action.type==='start'){s.startedAt=Date.now();s.mode=action.mode==='teams'?'teams':'ffa';for(const id of r.players.keys()){s.players[id]=s.players[id]||{x:.15+Math.random()*.7,y:.15+Math.random()*.7,hp:100,team:[...r.players.keys()].indexOf(id)%2};}return gameEvent(r,{type:'shooter-start'});}
+      if(action.type==='move'){const v=s.players[socket.id]||{x:.5,y:.5,hp:100,team:[...r.players.keys()].indexOf(socket.id)%2};v.x=Math.max(.04,Math.min(.96,Number(action.x)||v.x));v.y=Math.max(.08,Math.min(.92,Number(action.y)||v.y));s.players[socket.id]=v;touch(r);io.to(r.code).emit('shooter:state',s);return;}
+      if(action.type==='shoot'){const target=String(action.target||'');const v=s.players[target];if(!s.players[socket.id]||!v||target===socket.id||v.hp<=0)return;if(s.mode==='teams'&&s.players[socket.id].team===v.team)return;v.hp-=34;if(v.hp<=0){s.scores[socket.id]=(s.scores[socket.id]||0)+1;s.kills.unshift({by:p.name,victim:r.players.get(target)?.name||'Player'});s.kills=s.kills.slice(0,8);setTimeout(()=>{if(s.players[target]){s.players[target].hp=100;s.players[target].x=.1+Math.random()*.8;s.players[target].y=.15+Math.random()*.7;io.to(r.code).emit('shooter:state',s);}},1800);}return gameEvent(r,{type:'shooter-hit',by:p.name});}
+    }
   });
   socket.on('disconnect',()=>{const r=roomFor(socket);if(r)leaveRoom(socket,r);});
 });

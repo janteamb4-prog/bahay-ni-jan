@@ -1,7 +1,7 @@
 {
   "name": "bahay-ni-jan",
-  "version": "3.0.0",
-  "description": "BAHAY NI JAN v3 - multiplayer board-game arcade",
+  "version": "4.0.0",
+  "description": "BAHAY NI JAN v4 - glass multiplayer game house",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
