@@ -21,7 +21,7 @@
   <div class="section-head"><div><span class="kicker">PLAYER LOBBY</span><h2>Enter the game house</h2></div><span class="pill">UP TO 8 PLAYERS</span></div>
   <div class="lobby-grid">
     <label class="field"><span>Your player name</span><input id="playerName" maxlength="18" placeholder="e.g. Jan" value=""></label>
-    <label class="field"><span>Choose a game</span><select id="gameSelect"><option value="snake">🐍 Snake and Ladder</option><option value="monopoly">🏠 Monopoly</option><option value="chess">♟ Chess</option><option value="shooter">🎯 Pixel Showdown (arena prototype)</option><option value="tictactoe">⭕ Tic-Tac-Toe</option><option value="connect4">🔴 Connect Four</option></select></label>
+    <label class="field"><span>Choose a game</span><select id="gameSelect"><option value="snake">🐍 Snake and Ladder</option><option value="monopoly">🏠 Monopoly</option><option value="chess">♟ Chess</option><option value="shooter">🎯 Pixel Showdown (2D multiplayer arena)</option><option value="tictactoe">⭕ Tic-Tac-Toe</option><option value="connect4">🔴 Connect Four</option><option value="memory">🧠 Memory Match</option><option value="rps">✊ Rock Paper Scissors</option></select></label>
   </div>
   <div class="lobby-layout"><div><div class="lobby-actions"><button class="btn primary" id="createBtn">＋ Create room <span>↗</span></button><div class="join-wrap"><input id="roomCode" placeholder="ROOM CODE" maxlength="6"><button class="btn secondary" id="joinBtn">Join room</button></div></div><p id="lobbyNote" class="note">Create a room or join an open room. Rooms close after 20 minutes without activity.</p></div><aside class="rooms-panel"><div class="rooms-panel-head"><b>OPEN ROOMS</b><span class="live-label">● LIVE</span></div><div id="availableRooms" class="available-rooms"><div class="room-empty">Loading rooms…</div></div></aside></div>
   
@@ -32,9 +32,11 @@
     <article class="game-card" data-game="snake"><div class="game-art snake-art">🐍<span>01</span></div><div class="game-info"><div class="game-meta">BOARD GAME · 2–8 PLAYERS</div><h3>Snake & Ladder</h3><p>Animated dice, snakes, ladders, and turn-based multiplayer.</p></div></article>
     <article class="game-card" data-game="monopoly"><div class="game-art mono-art">🏠<span>02</span></div><div class="game-info"><div class="game-meta">STRATEGY · 2–8 PLAYERS</div><h3>Monopoly</h3><p>Buy properties, collect rent, build houses, and bankrupt rivals.</p></div></article>
     <article class="game-card" data-game="chess"><div class="game-art chess-art">♟<span>03</span></div><div class="game-info"><div class="game-meta">CLASSIC · 2 PLAYERS</div><h3>Chess</h3><p>A quiet board. A very loud checkmate.</p></div></article>
-    <article class="game-card" data-game="shooter"><div class="game-art shoot-art">🎯<span>04</span></div><div class="game-info"><div class="game-meta">ARCADE · 2–8 PLAYERS</div><h3>Pixel Showdown</h3><p>Quick reflexes win in this lightweight arena.</p></div></article>
+    <article class="game-card" data-game="shooter"><div class="game-art shoot-art">🎯<span>04</span></div><div class="game-info"><div class="game-meta">ARCADE · 2–8 PLAYERS</div><h3>Pixel Showdown</h3><p>Move, aim, fight in teams or free-for-all, and respawn.</p></div></article>
     <article class="game-card" data-game="tictactoe"><div class="game-art chess-art">⭕<span>05</span></div><div class="game-info"><div class="game-meta">CLASSIC · 2 PLAYERS</div><h3>Tic-Tac-Toe</h3><p>Three in a row wins.</p></div></article>
     <article class="game-card" data-game="connect4"><div class="game-art mono-art">🔴<span>06</span></div><div class="game-info"><div class="game-meta">STRATEGY · 2 PLAYERS</div><h3>Connect Four</h3><p>Drop discs and connect four.</p></div></article>
+    <article class="game-card" data-game="memory"><div class="game-art memory-art">🧠<span>07</span></div><div class="game-info"><div class="game-meta">MEMORY · 2–6 PLAYERS</div><h3>Memory Match</h3><p>Find matching pairs and outscore your friends.</p></div></article>
+    <article class="game-card" data-game="rps"><div class="game-art rps-art">✊<span>08</span></div><div class="game-info"><div class="game-meta">QUICK DUEL · 2 PLAYERS</div><h3>Rock Paper Scissors</h3><p>Choose secretly, reveal together, win the round.</p></div></article>
   </div>
 </section>
 <section id="gameRoom" class="room glass hidden">
